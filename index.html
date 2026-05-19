@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>الصحة النفسية</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        body {
+            font-family: Tahoma, Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        button,
+        input {
+            font-family: inherit
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 16px
+        }
+
+        .screen.active {
+            display: flex
+        }
+
+        .center {
+            align-items: center;
+            justify-content: center
+        }
+
+        .card {
+            background: #182235;
+            border: 1px solid #334155;
+            border-radius: 22px;
+            box-shadow: 0 12px 28px #0005
+        }
+
+        .home,
+        .result {
+            width: min(760px, 100%);
+            padding: 22px;
+            text-align: center
+        }
+
+        .logo {
+            font-size: 70px;
+            animation: float 3s infinite
+        }
+
+        h1 {
+            font-size: clamp(26px, 5vw, 42px);
+            color: #fde68a;
+            margin: 8px 0
+        }
+
+        .sub {
+            color: #cbd5e1;
+            line-height: 1.8
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 15px 0
+        }
+
+        .chip {
+            background: #202d44;
+            border: 1px solid #334155;
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 13px
+        }
+
+        .form {
+            text-align: right
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 7px;
+            font-weight: 700
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            background: #0b1220;
+            color: white;
+            font-size: 16px
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px
+        }
+
+        .mode,
+        .btn,
+        .start {
+            border-radius: 14px;
+            padding: 12px;
+            border: 1px solid #334155;
+            background: #202d44;
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .12s
+        }
+
+        .mode:hover,
+        .mode.selected {
+            background: #3b2355;
+            border-color: #fb7185
+        }
+
+        .start {
+            width: 100%;
+            margin-top: 16px;
+            background: linear-gradient(135deg, #e11d48, #7c3aed);
+            font-size: 18px
+        }
+
+        .btn:hover,
+        .start:hover {
+            transform: translateY(-1px)
+        }
+
+        .signature {
+            position: fixed;
+            left: 10px;
+            bottom: 8px;
+            color: #cbd5e1cc;
+            font-size: 11px;
+            z-index: 20;
+            pointer-events: none
+        }
+
+        .game {
+            flex-direction: column;
+            padding: 0
+        }
+
+        .top {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #0b1220;
+            border-bottom: 1px solid #334155;
+            padding: 10px
+        }
+
+        .stats {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .stat {
+            background: #202d44;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 7px 10px;
+            font-weight: 800
+        }
+
+        .barbg {
+            height: 8px;
+            background: #334155;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px
+        }
+
+        #timerBar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444)
+        }
+
+        #progressBar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, #e11d48, #f59e0b)
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-top: 7px
+        }
+
+        .navq {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 7px;
+            background: #111827;
+            max-height: 70px;
+            overflow: auto
+        }
+
+        .qdot {
+            width: 27px;
+            height: 27px;
+            border-radius: 7px;
+            border: 1px solid #334155;
+            background: #202d44;
+            color: white;
+            cursor: pointer
+        }
+
+        .qdot.current {
+            background: #e11d48
+        }
+
+        .qdot.ok {
+            background: #16a34a
+        }
+
+        .qdot.no {
+            background: #dc2626
+        }
+
+        .wrap {
+            width: min(900px, 100%);
+            margin: auto;
+            padding: 14px
+        }
+
+        .question-card {
+            padding: 18px;
+            margin-bottom: 12px
+        }
+
+        .meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px
+        }
+
+        .badge,
+        .cat {
+            background: #202d44;
+            border: 1px solid #334155;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px
+        }
+
+        .qtext {
+            font-size: clamp(18px, 3vw, 23px);
+            line-height: 1.8;
+            font-weight: 800
+        }
+
+        .player-msg {
+            margin-top: 10px;
+            color: #fde68a;
+            font-weight: 800;
+            text-align: center;
+            min-height: 26px
+        }
+
+        .options {
+            display: grid;
+            gap: 9px
+        }
+
+        .opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            border: 2px solid #334155;
+            background: #202d44;
+            color: white;
+            text-align: right;
+            cursor: pointer;
+            transition: .13s;
+            font-size: 16px;
+            line-height: 1.65
+        }
+
+        .opt:hover {
+            transform: scale(1.015);
+            border-color: #f59e0b;
+            background: #263653
+        }
+
+        .opt.selected {
+            border-color: #38bdf8;
+            background: #12324a
+        }
+
+        .opt.correct {
+            border-color: #16a34a !important;
+            background: #123d2b !important
+        }
+
+        .opt.wrong {
+            border-color: #dc2626 !important;
+            background: #451a1a !important
+        }
+
+        .letter {
+            min-width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #334155;
+            display: grid;
+            place-items: center;
+            font-weight: 900
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 16px;
+            line-height: 1.8;
+            border: 1px solid #334155
+        }
+
+        .feedback.ok {
+            display: block;
+            background: #123d2b;
+            border-color: #16a34a
+        }
+
+        .feedback.no {
+            display: block;
+            background: #451a1a;
+            border-color: #dc2626
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 115px
+        }
+
+        .check {
+            background: linear-gradient(135deg, #e11d48, #7c3aed)
+        }
+
+        .next {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+            display: none
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .hint {
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-top: 9px
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+            margin: 15px 0
+        }
+
+        .rbox {
+            background: #202d44;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 13px
+        }
+
+        .rval {
+            font-size: 28px;
+            font-weight: 900
+        }
+
+        .quote {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 18px;
+            background: #251f3f;
+            border: 1px solid #6d4aff;
+            line-height: 1.9
+        }
+
+        .review-list {
+            display: grid;
+            gap: 10px
+        }
+
+        .review-item {
+            background: #182235;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 14px;
+            line-height: 1.8
+        }
+
+        .toast {
+            position: fixed;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            background: #111827;
+            border: 1px solid #334155;
+            border-radius: 999px;
+            padding: 10px 16px;
+            font-weight: 900;
+            opacity: 0;
+            transition: .2s;
+            pointer-events: none
+        }
+
+        .toast.show {
+            opacity: 1;
+            top: 26px
+        }
+
+        .confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            overflow: hidden
+        }
+
+        .piece {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            top: -15px;
+            animation: fall 1.6s linear forwards
+        }
+
+        @keyframes float {
+            50% {
+                transform: translateY(-10px)
+            }
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+                opacity: 0
+            }
+        }
+
+        @media(max-width:620px) {
+
+            .grid,
+            .result-grid {
+                grid-template-columns: 1fr
+            }
+
+            .home,
+            .result {
+                padding: 18px
+            }
+
+            .wrap {
+                padding: 11px
+            }
+
+            .btn {
+                min-width: 46%
+            }
+
+            .opt:hover {
+                transform: scale(1.005)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="signature">صُنع بعناية - أعد هذا الملف بدقة وإتقان على يد محمد محمود راشد</div>
+    <div id="toast" class="toast"></div>
+    <section id="home" class="screen active center">
+        <div class="home card">
+            <div class="logo">🧠</div>
+            <h1>لعبة مراجعة علم النفس</h1>
+            <p class="sub">نسخة محدثة بالإجابات الجديدة + أسئلة إضافية ومقالية، خفيفة وسريعة وتفاعلية.</p>
+            <div class="chips"><span class="chip">⭐ نقاط</span><span class="chip">🔥 كومبو</span><span class="chip">❤️
+                    أرواح</span><span class="chip">🏅 مستويات</span><span class="chip">🧩 69 سؤال</span></div>
+            <div class="form"><label>👤 اسم الطالب</label><input id="studentName"
+                    placeholder="اكتب اسمك هنا..."><label>🎮 وضع اللعب</label>
+                <div class="grid" id="countModes"><button class="mode selected" data-count="10">🎲 سريع -
+                        10</button><button class="mode" data-count="20">📚 متوسط - 20</button><button class="mode"
+                        data-count="30">🎯 تحدي - 30</button><button class="mode" data-count="all">💎 كل
+                        الأسئلة</button></div><label>⏱️ المؤقت</label>
+                <div class="grid" id="timeModes"><button class="mode" data-time="15">⚡ 15 ثانية</button><button
+                        class="mode selected" data-time="30">🕐 30 ثانية</button><button class="mode" data-time="45">⏳
+                        45 ثانية</button><button class="mode" data-time="0">♾️ بدون مؤقت</button></div><button
+                    class="start" id="startBtn">🚀 ابدأ الرحلة</button>
+                <p id="bestBox" class="hint"></p>
+            </div>
+        </div>
+    </section>
+    <section id="game" class="screen game">
+        <div class="top">
+            <div class="stats"><span class="stat">⭐ <b id="score">0</b></span><span class="stat"
+                    id="lives">❤️❤️❤️</span><span class="stat">🔥 <b id="combo">0</b></span><span class="stat">🏅 <b
+                        id="level">1</b></span></div>
+            <div class="barbg">
+                <div id="timerBar"></div>
+            </div>
+            <div class="info"><span id="progressText"></span><span id="accuracyText">الدقة: --%</span></div>
+            <div class="barbg">
+                <div id="progressBar"></div>
+            </div>
+        </div>
+        <div class="navq" id="navq"></div>
+        <main class="wrap">
+            <div class="question-card card">
+                <div class="meta"><span class="badge" id="qnum"></span><span class="cat" id="cat"></span></div>
+                <div id="qtext" class="qtext"></div>
+                <div id="personalMsg" class="player-msg"></div>
+            </div>
+            <div id="options" class="options"></div>
+            <div id="feedback" class="feedback"></div>
+            <div class="actions"><button class="btn" id="skipBtn">⏭️ تخطي</button><button class="btn check"
+                    id="checkBtn" disabled>✅ تحقق</button><button class="btn next" id="nextBtn">التالي ➡️</button></div>
+            <p class="hint">مرّر على الإجابة لتكبر بمرونة ✨ | 1-4 للاختيار و Enter للتأكيد</p>
+        </main>
+    </section>
+    <section id="result" class="screen center">
+        <div class="result card">
+            <div class="logo">🏆</div>
+            <h1 style="font-size:34px">انتهت اللعبة!</h1>
+            <p class="sub" id="finalMsg"></p>
+            <div class="result-grid">
+                <div class="rbox">
+                    <div id="rCorrect" class="rval">0</div>
+                    <div>صحيح</div>
+                </div>
+                <div class="rbox">
+                    <div id="rWrong" class="rval">0</div>
+                    <div>خطأ/تخطي</div>
+                </div>
+                <div class="rbox">
+                    <div id="rScore" class="rval">0</div>
+                    <div>النقاط</div>
+                </div>
+                <div class="rbox">
+                    <div id="rAcc" class="rval">0%</div>
+                    <div>الدقة</div>
+                </div>
+                <div class="rbox">
+                    <div id="rCombo" class="rval">0</div>
+                    <div>أعلى كومبو</div>
+                </div>
+                <div class="rbox">
+                    <div id="rTime" class="rval">0:00</div>
+                    <div>الوقت</div>
+                </div>
+            </div>
+            <div id="badges" class="chips"></div>
+            <div class="quote">“ لا تشفق علي الموتي ، اشفق علي الأحياء ، وفوق كل شئ أولئك الذين يعيشون بلا حب
+                ”<br><b>ألبوس دمبلدور ( فليم هاري بوتر ومقدسات الموت )</b></div>
+            <div class="actions"><button class="btn check" id="replayBtn">🔄 العب مجددًا</button><button class="btn"
+                    id="reviewBtn">🔍 مراجعة الأخطاء</button><button class="btn" id="homeBtn">🏠 الرئيسية</button></div>
+        </div>
+    </section>
+    <section id="review" class="screen">
+        <main class="wrap">
+            <div class="question-card card">
+                <div class="meta">
+                    <h2>🔍 مراجعة الأخطاء</h2><button class="btn" id="backResultBtn" style="flex:0">⬅️ رجوع</button>
+                </div>
+            </div>
+            <div id="reviewList" class="review-list"></div>
+        </main>
+    </section>
+    <div id="confetti" class="confetti"></div>
+    <script>
+        'use strict'; const QUESTIONS_DATA = [{ "id": 1, "category": "صواب وخطأ", "question": "مبدأ اللذة والواقع هو أساس ميكانيزم الإنكار.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "ميكانيزم الإنكار يعتمد بشكل كلي على محاولة الهروب من مبدأ الواقع المؤلم وإقصائه مدفوعاً بمبدأ اللذة لتجنب الألم النفسي." }, { "id": 2, "category": "صواب وخطأ", "question": "التكبير والتصغير هما استجابات طبيعية بدون أثر سلبي على التفكير.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "التكبير والتصغير يُصنفان كنوع من التشوهات المعرفية التي تؤثر سلباً على إدراك الواقع وتفسير الأحداث." }, { "id": 3, "category": "صواب وخطأ", "question": "شعور الفرد باقتراب أجله يشخص على أنه انسحاب نفسي.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "وفق التعديل المطلوب: هذا الشعور يرتبط معرفياً بنوبات القلق الحاد والهلع أو قلق الموت والاكتئاب." }, { "id": 4, "category": "صواب وخطأ", "question": "أكدت نظرية تومكينز أن الانفعال يحدث نتيجة لتغير في الأوعية الدموية.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "نظرية تومكينز تؤكد أن الانفعال ينشأ أساساً نتيجة التغذية المرتدة لتعبيرات الوجه وحركات عضلات الوجه." }, { "id": 5, "category": "صواب وخطأ", "question": "يُعرف الكبت على أنه آلية نفسية يخزن بها الفرد رغباته في اللاشعور لتجنب ظهورها في المستوى الشعوري.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "الكبت ميكانيزم دفاعي لاشعوري يستبعد الأفكار والدوافع المؤلمة أو غير المقبولة من دائرة الشعور." }, { "id": 6, "category": "صواب وخطأ", "question": "يقلل التبرير ثقة الفرد بنفسه.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "التبرير يحمي تقدير الذات وثقة الفرد بنفسه ويخفف وطأة الفشل أو الذنب." }, { "id": 7, "category": "صواب وخطأ", "question": "كل شخص يملك وساوس بسيطة يعتبر مصاباً باضطراب الوسواس القهري.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "لا يُشخص الوسواس القهري إلا إذا كانت الأفكار والطقوس شديدة ومستمرة وتعوق الأداء اليومي." }, { "id": 8, "category": "صواب وخطأ", "question": "اضطراب الشخصية المضاد للمجتمع يرتبط بانتهاك حقوق الآخرين بشكل متكرر دون الشعور بالندم.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "غياب الضمير أو الندم والانتهاك المستمر لحقوق الآخرين من السمات الأساسية للشخصية المضادة للمجتمع." }, { "id": 9, "category": "صواب وخطأ", "question": "التشوهات المعرفية هي أنماط تفكير خاطئة تؤثر على تفسير الفرد للأحداث.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "هي أفكار مبالغ فيها وغير عقلانية تجعل إدراك الواقع غير دقيق." }, { "id": 10, "category": "صواب وخطأ", "question": "الاعتراف بالذنب من صور التفكير.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "وفق التعديل المطلوب: الاعتراف بالذنب يُعامل هنا كصورة مرتبطة بالتفكير أو لوم الذات عند المبالغة المرضية." }, { "id": 11, "category": "صواب وخطأ", "question": "يعتمد الشخص النرجسي اعتماداً كبيراً على آراء الآخرين لتكوين صورته الذاتية.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "رغم المظهر الاستعلائي، تقديره لذاته هش ويعتمد على الإعجاب والثناء الخارجي." }, { "id": 12, "category": "صواب وخطأ", "question": "يسعى النوع الفصامي من اضطرابات الشخصية إلى العزلة.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "وفق التعديل المطلوب الإجابة خطأ، مع الإشارة إلى أن الوصف التعليلي يتحدث عن الانفصال والبرود العاطفي." }, { "id": 13, "category": "صواب وخطأ", "question": "العلاج الدوائي هو الأساس لعلاج التشوهات المعرفية عند الشخص.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "العلاج الأساسي للتشوهات المعرفية هو العلاج المعرفي السلوكي وإعادة الهيكلة المعرفية." }, { "id": 14, "category": "صواب وخطأ", "question": "يمتلك الشخص النرجسي تعاطفاً عميقاً مع مشاعر الآخرين.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "العرض الجوهري في الشخصية النرجسية هو الافتقار للتعاطف مع مشاعر واحتياجات الآخرين." }, { "id": 15, "category": "صواب وخطأ", "question": "يؤثر مرض القلب تأثيراً سلبياً على الصحة النفسية للأفراد.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "الأمراض الجسمية المزمنة والخطيرة مثل أمراض القلب تؤثر سلبياً على الصحة النفسية." }, { "id": 16, "category": "صواب وخطأ", "question": "فهد يشعر بخوف شديد من أن يكون قد آذى شخصاً دون أن ينتبه ويعيد التفكير للتأكد؛ هذا يعبر عن اضطراب الوسواس القهري.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "هذا يتضمن فكرة وسواسية اقتحامية يتبعها تحقق متكرر لتخفيف التوتر." }, { "id": 17, "category": "صواب وخطأ", "question": "يلجأ الهو إلى استخدام الحيل الدفاعية لمواجهة الصراع النفسي.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "الأنا هي التي تستخدم الحيل الدفاعية لحماية نفسها من القلق الناتج عن الصراع." }, { "id": 18, "category": "صواب وخطأ", "question": "المصابون باضطراب الشخصية الفصامية يميلون إلى بناء علاقات اجتماعية قوية ومتعددة.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "يتصفون بالانطواء والبرود الانفعالي والابتعاد الاختياري عن العلاقات الاجتماعية." }, { "id": 19, "category": "صواب وخطأ", "question": "يندرج السلوك وفقاً للبساطة إلى سلوك انعكاسي وسلوك معقد.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "يقسم السلوك من حيث التركيب والبساطة إلى بسيط أو انعكاسي ومعقد." }, { "id": 20, "category": "صواب وخطأ", "question": "تقترب أحلام اليقظة من المستوى اللاشعوري ونستخدم التفكير البدائي.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "وفق التعديل المطلوب الإجابة خطأ، مع أن أحلام اليقظة توصف كنشاط شبه شعوري قائم على التخيل." }, { "id": 21, "category": "صواب وخطأ", "question": "استخدام التشوهات المعرفية قد يؤدي إلى اضطرابات نفسية مثل الاكتئاب والقلق.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "تكرار التشوهات المعرفية يساهم في نشأة واستمرار اضطرابات المزاج والقلق." }, { "id": 22, "category": "صواب وخطأ", "question": "يتمركز الأفراد الأسوياء في منتصف منحنى التعلم.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "الأسوياء يتمركزون في منتصف منحنى التوزيع الاعتدالي للسمات النفسية والسلوكية، وليس منحنى التعلم." }, { "id": 23, "category": "صواب وخطأ", "question": "يشعر الشخص المصاب بالوسواس القهري بالسعادة عند أداء السلوك القهري.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "السلوك القهري لا يجلب السعادة، بل يمنح تخفيفاً مؤقتاً للتوتر والقلق." }, { "id": 24, "category": "صواب وخطأ", "question": "الحالة المزاجية أقل بقاءً من الانفعال.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "الحالة المزاجية أكثر بقاءً واستمرارية وأقل حدة من الانفعال." }, { "id": 25, "category": "صواب وخطأ", "question": "ندى تشعر بخوف شديد من أن يهجرها أصدقاؤها وتفعل أي شيء لتجنب فقدانهم؛ هذا يعبر عن اضطراب الشخصية الحدية.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "الخوف الشديد من الهجر الحقيقي أو المتخيل من المحاور الأساسية للشخصية الحدية." }, { "id": 26, "category": "صواب وخطأ", "question": "اضطراب الشخصية النرجسية يتميز بالإحساس المفرط بالدونية أمام الآخرين.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "يتميز بالإحساس بالعظمة والتعالي والتفرد واستحقاق معاملة خاصة." }, { "id": 27, "category": "صواب وخطأ", "question": "تقنية السهم النازل شكل من أشكال الاستجواب السقراطي.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "تستخدم لاستكشاف المعتقدات الجوهرية العميقة وتعد تطبيقاً للحوار السقراطي." }, { "id": 28, "category": "صواب وخطأ", "question": "مقولة أصحاب النزعة الحيوية: الإنسان كائن حي لأنه ينفعل.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "يرى أصحاب النزعة الحيوية أن الانفعال طاقة الحياة والمظهر الأساسي للتكيف والسلوك." }, { "id": 29, "category": "صواب وخطأ", "question": "زلة اللسان مثال على الدوافع اللاشعورية.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "وفق التحليل النفسي تُعد زلات اللسان منافذ لظهور المحتويات والرغبات المكبوتة." }, { "id": 30, "category": "صواب وخطأ", "question": "اللوم هو اعتقاد الشخص أنه مسؤول عن الأحداث الخارجة عن سيطرته.", "options": ["صواب", "خطأ"], "correct": 1, "answer": "خطأ", "explanation": "وفق التعديل المطلوب الإجابة خطأ، رغم أن اللوم أو الشخصنة قد يحمل الفرد مسؤولية مبالغاً فيها عن أحداث خارج سيطرته." }, { "id": 31, "category": "اختيار من متعدد", "question": "يُعرف معيار الملاءمة لتحديد السلوك السوي بأنه قدرة الفرد على:", "options": ["تكيف سلوكه مع احتياجات الموقف", "توافق سلوكه مع عمر صاحبه", "الاعتماد على الإقرار الذاتي فقط", "تجنب المواقف الصعبة"], "correct": 1, "answer": "توافق سلوكه مع عمر صاحبه", "explanation": "حسب التعديل المطلوب: الإجابة الصحيحة هي توافق سلوكه مع عمر صاحبه." }, { "id": 32, "category": "اختيار من متعدد", "question": "كل الحيل الآتية من الحيل الإبدالية ما عدا:", "options": ["التقمص", "التعويض", "التفكيك", "الإعلاء"], "correct": 2, "answer": "التفكيك", "explanation": "الحيل الإبدالية تشمل التقمص والتعويض والإعلاء." }, { "id": 33, "category": "اختيار من متعدد", "question": "يعتبر من مظاهر الصحة النفسية:", "options": ["التوافق الذاتي", "الاتزان الانفعالي", "التوافق الاجتماعي", "جميع ما سبق"], "correct": 3, "answer": "جميع ما سبق", "explanation": "تشمل الصحة النفسية التوافق الذاتي والاتزان الانفعالي والتوافق الاجتماعي." }, { "id": 34, "category": "اختيار من متعدد", "question": "عُرفت بأنها سلوك فردي يدفع الفرد لمهاجمة نفسه:", "options": ["القلق", "العدوانية", "التقمص", "التوافق"], "correct": 1, "answer": "العدوانية", "explanation": "العدوانية قد تكون عدواناً مرتداً نحو الذات." }, { "id": 35, "category": "اختيار من متعدد", "question": "تاجر جمع أمواله بطرق غير شرعية ثم قرر بناء مؤسسة خيرية، يفسر هذا التصرف بأنه:", "options": ["إنكار", "إبطال", "إسقاط", "نكوص"], "correct": 1, "answer": "إبطال", "explanation": "الإبطال يحاول محو أثر الذنب أو السلوك الأول لاشعورياً." }, { "id": 36, "category": "اختيار من متعدد", "question": "مص الإصبع في مرحلة الطفولة المتأخرة يمثل من الحيل الدفاعية:", "options": ["التبرير", "الإسقاط", "النكوص", "الإعلاء"], "correct": 2, "answer": "النكوص", "explanation": "النكوص يعني العودة لأساليب سلوكية تناسب مرحلة سابقة." }, { "id": 37, "category": "اختيار من متعدد", "question": "تعرف المدرسة الصحة النفسية بأنها امتلاك الإنسان شخصية سوية:", "options": ["السلوكية", "الإنسانية", "التحليلية", "المعرفية"], "correct": 1, "answer": "الإنسانية", "explanation": "المدرسة الإنسانية تركز على رعاية السواء وتحقيق الذات." }, { "id": 38, "category": "اختيار من متعدد", "question": "اضطراب ثنائي القطب حالة مزدوجة يعاني فيها الفرد من الاكتئاب و:", "options": ["الخوف", "الوسواس", "الهوس", "الفوبيا"], "correct": 2, "answer": "الهوس", "explanation": "اضطراب ثنائي القطب يتناوب فيه الاكتئاب مع الهوس." }, { "id": 39, "category": "اختيار من متعدد", "question": "جميع العبارات الآتية من معايير تحديد السلوك السوي ما عدا:", "options": ["الفاعلية", "الإقرار الذاتي", "تقدير الذات", "التواصل الإنساني"], "correct": 1, "answer": "الإقرار الذاتي", "explanation": "الإقرار الذاتي ليس من المعايير المعتمدة المذكورة." }, { "id": 40, "category": "اختيار من متعدد", "question": "المقابلة التي تعتمد على أسئلة عشوائية ويختار الفاحص منها المهم تسمى:", "options": ["المقننة", "التشخيصية", "الضاغطة", "غير المقننة"], "correct": 3, "answer": "غير المقننة", "explanation": "المقابلة غير المقننة حرة أو غير هيكلية." }, { "id": 41, "category": "اختيار من متعدد", "question": "المقابلة التي تهدف إلى إضعاف الفرد لكشف الأقنعة التي يرتديها تسمى:", "options": ["الضاغطة", "التمهيدية", "المقننة", "الإرشادية"], "correct": 0, "answer": "الضاغطة", "explanation": "المقابلة الضاغطة تضع العميل تحت توتر لكشف دفاعاته." }, { "id": 42, "category": "اختيار من متعدد", "question": "أي مما يلي يعد مثالاً على التفكير بالأبيض والأسود؟", "options": ["رؤية المواقف بتدرج", "البحث عن أدلة واقعية", "رؤية المواقف إما فشلاً كاملاً أو نجاحاً كاملاً", "تقبل النتائج المختلفة"], "correct": 2, "answer": "رؤية المواقف إما فشلاً كاملاً أو نجاحاً كاملاً", "explanation": "التفكير القطبي يرى الأمور في نهايتين دون تدرج." }, { "id": 43, "category": "اختيار من متعدد", "question": "كوابيس أحمد المتكررة بعد حادث وفاة والده تُفسر كأعراض من نوع:", "options": ["التجنبية", "المزاجية", "الجسمية", "الاقتحامية"], "correct": 3, "answer": "الاقتحامية", "explanation": "الكوابيس والارتجاع الفلاشي من أعراض الاقتحام في PTSD." }, { "id": 44, "category": "اختيار من متعدد", "question": "طالب فشل في دراسته ثم اتجه إلى الأدب وكتب قصة، تفسر هذه الحيلة بأنها:", "options": ["إسقاط", "إعلاء", "كبت", "عزل"], "correct": 1, "answer": "إعلاء", "explanation": "الإعلاء يحول طاقة الإحباط إلى إنتاج مقبول اجتماعياً." }, { "id": 45, "category": "اختيار من متعدد", "question": "عملية مؤقتة شعورية يقوم بها الفرد بمحاكاة تفكير وعادات شخص آخر تسمى:", "options": ["تقمص", "توحد", "إسقاط", "تقليد"], "correct": 3, "answer": "تقليد", "explanation": "التقليد شعوري وواعٍ ومؤقت." }, { "id": 46, "category": "اختيار من متعدد", "question": "الشلل الهستيري يصنف وفق الحيل الدفاعية بأنه:", "options": ["إسقاط", "تبرير", "التحول", "إنكار"], "correct": 2, "answer": "التحول", "explanation": "التحول يحول الصراع النفسي إلى عرض عضوي." }, { "id": 47, "category": "اختيار من متعدد", "question": "علي كريم جداً مع زملائه وبخيل مع عائلته، يفسر ذلك بأنه:", "options": ["عزل", "إعلاء", "نكوص", "إبطال"], "correct": 0, "answer": "عزل", "explanation": "العزل يفصل بين بيئتين أو مشاعر متناقضة." }, { "id": 48, "category": "اختيار من متعدد", "question": "يكون مثير الخوف في القلق العصابي:", "options": ["خارجي واضح", "مادي مباشر", "داخلي لا شعوري", "اجتماعي فقط"], "correct": 2, "answer": "داخلي لا شعوري", "explanation": "مصدر القلق العصابي داخلي غامض ولاشعوري." }, { "id": 49, "category": "اختيار من متعدد", "question": "يعتبر من أساليب التغلب على الغضب:", "options": ["فهم دوافع الفرد", "تغيير الحالة النفسية والجسدية", "تجنب القيود", "جميع ما سبق"], "correct": 3, "answer": "جميع ما سبق", "explanation": "كل الاختيارات المذكورة تساعد في التغلب على الغضب." }, { "id": 50, "category": "اختيار من متعدد", "question": "في التشوهات المعرفية، التقليل من الإيجابيات يعني:", "options": ["تجاهل النجاحات", "تضخيم الأخطاء فقط", "اعتبار الأمور الإيجابية عادية لا قيمة لها", "اختيار A و C معاً"], "correct": 3, "answer": "اختيار A و C معاً", "explanation": "يشمل تجاهل النجاحات واعتبار الإيجابيات بلا قيمة." }, { "id": 51, "category": "اختيار من متعدد", "question": "تؤدي الرشوة إلى شعور الفرد بـ:", "options": ["الذنب", "الفخر", "اللامبالاة", "الاستقرار"], "correct": 0, "answer": "الذنب", "explanation": "انتهاك المعايير الأخلاقية يؤدي للشعور بالذنب." }, { "id": 52, "category": "اختيار من متعدد", "question": "الصوت المرتفع للفرد في موقف معين يمثل جانباً من الانفعالات:", "options": ["داخلي خفي", "معرفي", "خارجي ظاهر", "فسيولوجي فقط"], "correct": 2, "answer": "خارجي ظاهر", "explanation": "الصوت ونبرة الكلام من مظاهر الجانب الخارجي الظاهر." }, { "id": 53, "category": "اختيار من متعدد", "question": "يؤدي الانفعال المنشط إلى:", "options": ["الميل لمواصلة العمل", "التوقف التام", "فقدان الدافعية", "الانسحاب"], "correct": 0, "answer": "الميل لمواصلة العمل", "explanation": "الانفعال المنشط يزيد الحيوية والدافعية." }, { "id": 54, "category": "اختيار من متعدد", "question": "عندما يفسر شخص موقفاً واحداً بأن حياته كلها فاشلة، فهو يمارس:", "options": ["التفكير المرن", "تعميم التجربة", "التقبل", "حل المشكلات"], "correct": 1, "answer": "تعميم التجربة", "explanation": "تعميم التجربة هو إطلاق حكم كلي بناء على حدث جزئي." }, { "id": 55, "category": "اختيار من متعدد", "question": "يظهر انفعال العطف عند الأطفال في الشهر:", "options": ["الثالث", "السادس", "العاشر", "الثاني عشر"], "correct": 3, "answer": "الثاني عشر", "explanation": "حسب التعديل المطلوب: الشهر الثاني عشر." }, { "id": 56, "category": "اختيار من متعدد", "question": "طريقة الغمر الانفعالي للتغلب على الخوف تتم عن طريق:", "options": ["تجنب المثير", "مواجهة المثير المخيف", "النسيان", "العقاب"], "correct": 1, "answer": "مواجهة المثير المخيف", "explanation": "الغمر يعتمد على مواجهة المثير المخيف مباشرة دون تدرج." }, { "id": 57, "category": "اختيار من متعدد", "question": "التشويه المعرفي الذي يجعل الشخص يعتقد أن شيئاً سيئاً سيحدث حتماً دون دليل هو:", "options": ["التفكير الإيجابي", "الحدس المغلوط", "التجريب", "الإعلاء"], "correct": 1, "answer": "الحدس المغلوط", "explanation": "الحدس المغلوط يعني القفز إلى الاستنتاجات أو التنبؤ الكارثي." }, { "id": 58, "category": "اختيار من متعدد", "question": "أول خطوة لتقليل أثر التشوهات المعرفية هي:", "options": ["تجاهل الأفكار", "تجنب المواقف", "التعرف على أنماط التفكير الخاطئة", "زيادة لوم الذات"], "correct": 2, "answer": "التعرف على أنماط التفكير الخاطئة", "explanation": "الوعي بالنمط المشوه هو البداية الأساسية لتعديله." }, { "id": 59, "category": "اختيار من متعدد", "question": "اضطراب الشخصية الحدية يتميز أساساً بـ:", "options": ["الثبات الانفعالي", "تقلبات شديدة في المشاعر والعلاقات", "العزلة الهادئة", "غياب الانفعال"], "correct": 1, "answer": "تقلبات شديدة في المشاعر والعلاقات", "explanation": "الشخصية الحدية تتسم بعدم استقرار المشاعر والعلاقات والهوية." }, { "id": 60, "category": "اختيار من متعدد", "question": "الشخص الذي يشك في نوايا الآخرين ويفسرها كتهديد يعاني غالباً من اضطراب الشخصية:", "options": ["النرجسية", "الفصامية", "البارانوية", "الحدية"], "correct": 2, "answer": "البارانوية", "explanation": "الشخصية البارانوية تقوم على الشك غير المبرر وسوء التأويل." }, { "id": 61, "category": "مراجعة إضافية ومقالية", "question": "ما المنهج الذي يستهدف الفئات السوية ويرعى النمو النفسي وتطوير الكفاءة؟", "options": ["المنهج الإنمائي", "المنهج العلاجي", "الاختبار الإسقاطي", "الغمر الانفعالي"], "correct": 0, "answer": "المنهج الإنمائي", "explanation": "المنهج الإنمائي يستهدف الفئات السوية ويرعى النمو النفسي وتطوير المهارات والكفاءة." }, { "id": 62, "category": "مراجعة إضافية ومقالية", "question": "ما المنهج الذي يرفع شعار الوقاية خير من العلاج؟", "options": ["المنهج العلاجي", "المنهج الوقائي", "المنهج الإنمائي", "الاختبار الشخصي"], "correct": 1, "answer": "المنهج الوقائي", "explanation": "المنهج الوقائي يحصن الأفراد والمجتمع ضد الاضطرابات قبل وقوعها." }, { "id": 63, "category": "مراجعة إضافية ومقالية", "question": "ما المنهج الذي يتدخل بعد وقوع الاضطراب بهدف التشخيص والمساعدة النفسية؟", "options": ["المنهج الوقائي", "المنهج الإنمائي", "المنهج العلاجي", "الاختبار الإسقاطي"], "correct": 2, "answer": "المنهج العلاجي", "explanation": "المنهج العلاجي يتدخل بعد حدوث الاضطراب لاستعادة التوافق السوي." }, { "id": 64, "category": "مراجعة إضافية ومقالية", "question": "أي اختبار يعتمد على مثيرات غامضة مثل بقع الحبر؟", "options": ["الاستبيان الموضوعي", "الاختبار الإسقاطي", "المقابلة المقننة", "الاختبار المباشر"], "correct": 1, "answer": "الاختبار الإسقاطي", "explanation": "الاختبارات الإسقاطية تقدم مثيرات غامضة ليُسقط الفرد رغباته وصراعاته." }, { "id": 65, "category": "مراجعة إضافية ومقالية", "question": "أي اختبار يعتمد على أسئلة واضحة وبدائل ثابتة مثل نعم/لا؟", "options": ["الاختبار الشخصي/الاستبيان الموضوعي", "اختبار رورشاخ", "اختبار تفهم الموضوع", "الغمر الانفعالي"], "correct": 0, "answer": "الاختبار الشخصي/الاستبيان الموضوعي", "explanation": "الاستبيانات الموضوعية تقيس سمات ظاهرة لكنها قد تتأثر بتزييف الإجابات." }, { "id": 66, "category": "مراجعة إضافية ومقالية", "question": "صراع الإقدام-الإحجام يحدث أمام هدف واحد له جوانب جذابة ومنفرة معاً.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "أما هدفان جذابان معاً فهو صراع الإقدام-الإقدام." }, { "id": 67, "category": "مراجعة إضافية ومقالية", "question": "الانفعال الحاد والمزمن قد يشوه الإدراك ويسبب أخطاء التفكير وتشتت التركيز.", "options": ["صواب", "خطأ"], "correct": 0, "answer": "صواب", "explanation": "الانفعال الشديد قد يؤثر سلباً على الإدراك والتفكير والتركيز." }, { "id": 68, "category": "مراجعة إضافية ومقالية", "question": "حيلة وضع هدف بديل أسهل عند الفشل في تحقيق هدف معين تسمى:", "options": ["النكوص", "التعويض", "العزل", "الإنكار"], "correct": 1, "answer": "التعويض", "explanation": "التعويض هو وضع بديل يحقق إشباعاً عند الفشل في هدف معين." }, { "id": 69, "category": "مراجعة إضافية ومقالية", "question": "تركيز الفرد على تفصيلة سلبية صغيرة وإغفال السياق الكلي الإيجابي يسمى:", "options": ["الشخصنة", "الترشيح العبثي العاطفي", "التصفية الذهنية", "التسمية المغلوطة"], "correct": 2, "answer": "التصفية الذهنية", "explanation": "التصفية الذهنية تعني انتقاء الجانب السلبي وإهمال الصورة الكلية." }]; let selectedCount = '10', selectedTime = 30, quiz = [], idx = 0, selected = null, answered = false, score = 0, lives = 3, combo = 0, maxCombo = 0, level = 1, correct = 0, wrong = 0, answers = [], timer = null, timeLeft = 0, startAt = 0, student = '', busy = false; const $ = id => document.getElementById(id), letters = ['أ', 'ب', 'ج', 'د']; function init() { $('studentName').value = localStorage.getItem('psy_student') || ''; showBest(); document.querySelectorAll('#countModes .mode').forEach(b => b.onclick = () => mode('#countModes', b, 'c')); document.querySelectorAll('#timeModes .mode').forEach(b => b.onclick = () => mode('#timeModes', b, 't')); $('startBtn').onclick = startGame; $('skipBtn').onclick = skipQuestion; $('checkBtn').onclick = () => checkAnswer(false); $('nextBtn').onclick = nextQuestion; $('replayBtn').onclick = startGame; $('reviewBtn').onclick = showReview; $('homeBtn').onclick = goHome; $('backResultBtn').onclick = () => showScreen('result'); $('options').onclick = e => { let b = e.target.closest('.opt'); if (b) selectOption(+b.dataset.index) }; document.onkeydown = keys } function mode(box, b, t) { document.querySelectorAll(box + ' .mode').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); if (t === 'c') selectedCount = b.dataset.count; else selectedTime = +b.dataset.time } function toast(m) { let t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.x); toast.x = setTimeout(() => t.classList.remove('show'), 900) } function showBest() { let b = JSON.parse(localStorage.getItem('psy_best') || 'null'); $('bestBox').textContent = b ? `🏆 أفضل نتيجة: ${b.score} نقطة - دقة ${b.acc}% باسم ${b.name}` : 'اكتب اسمك وابدأ… مستواك هيظهر هنا بعد أول محاولة!' } function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active') } function shuffle(a) { let r = [...a]; for (let i = r.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[r[i], r[j]] = [r[j], r[i]] } return r } function startGame() { if (busy) return; busy = true; setTimeout(() => busy = false, 120); student = $('studentName').value.trim() || 'البطل'; localStorage.setItem('psy_student', student); let pool = shuffle(QUESTIONS_DATA), n = selectedCount === 'all' ? pool.length : Math.min(+selectedCount, pool.length); quiz = pool.slice(0, n); idx = 0; selected = null; answered = false; score = 0; lives = 3; combo = 0; maxCombo = 0; level = 1; correct = 0; wrong = 0; answers = Array(n).fill(null); startAt = Date.now(); showScreen('game'); renderNav(); renderQuestion() } function renderNav() { let nav = $('navq'), frag = document.createDocumentFragment(); nav.textContent = ''; quiz.forEach((q, i) => { let b = document.createElement('button'), st = answers[i]?.state; b.className = 'qdot ' + (i === idx ? 'current ' : '') + (st === 'correct' ? 'ok ' : '') + ((st === 'wrong' || st === 'skip') ? 'no ' : ''); b.textContent = i + 1; b.onclick = () => { idx = i; renderQuestion() }; frag.appendChild(b) }); nav.appendChild(frag) } function renderQuestion() { clearInterval(timer); let q = quiz[idx]; selected = null; answered = !!answers[idx]; $('qnum').textContent = `سؤال ${idx + 1} من ${quiz.length}`; $('cat').textContent = q.category; $('qtext').textContent = q.question; $('personalMsg').textContent = `ركز يا ${student}… السؤال ده فرصتك للكومبو 🔥`; $('feedback').style.display = 'none'; $('feedback').className = 'feedback'; $('checkBtn').disabled = true; $('nextBtn').style.display = answered ? 'block' : 'none'; let frag = document.createDocumentFragment(), opts = $('options'); opts.textContent = ''; q.options.forEach((op, i) => { let b = document.createElement('button'); b.className = 'opt'; b.dataset.index = i; b.innerHTML = `<span class="letter">${letters[i]}</span><span>${op}</span>`; frag.appendChild(b) }); opts.appendChild(frag); if (answered) restore(); updateUI(); renderNav(); startTimer() } function startTimer() { clearInterval(timer); if (selectedTime === 0 || answered) { $('timerBar').style.width = '100%'; return } timeLeft = selectedTime; $('timerBar').style.width = '100%'; timer = setInterval(() => { timeLeft--; $('timerBar').style.width = (timeLeft / selectedTime * 100) + '%'; if (timeLeft <= 0) { clearInterval(timer); selected = null; checkAnswer(true) } }, 1000) } function selectOption(i) { if (answered) return; selected = i; document.querySelectorAll('.opt').forEach((b, k) => b.classList.toggle('selected', k === i)); $('checkBtn').disabled = false } function checkAnswer(timeout = false) { if (busy) return; busy = true; setTimeout(() => busy = false, 150); if (answered || selected === null && !timeout) return; clearInterval(timer); let q = quiz[idx], ok = selected === q.correct; answered = true; if (ok) { correct++; combo++; maxCombo = Math.max(maxCombo, combo); let add = 100 + (selectedTime ? timeLeft * 2 : 0) + (combo >= 3 ? combo * 10 : 0); score += add; $('personalMsg').textContent = `أحسنت يا ${student} 👏 إجابة صحيحة!`; toast(`+${add} نقطة يا ${student}`); if (Math.floor(score / 600) + 1 > level) { level = Math.floor(score / 600) + 1; toast(`🎉 مستوى جديد: ${level}`) } } else { wrong++; combo = 0; lives--; $('personalMsg').textContent = timeout ? `انتهى الوقت يا ${student}… كمل 💪` : `مش مشكلة يا ${student}، اتعلمنا نقطة مهمة 👌`; toast('تم خصم قلب') } answers[idx] = { state: timeout ? 'skip' : ok ? 'correct' : 'wrong', selected, correct: q.correct }; paint(); feedback(ok, timeout); $('nextBtn').style.display = 'block'; $('checkBtn').disabled = true; updateUI(); renderNav(); if (lives <= 0) setTimeout(finishGame, 600) } function paint() { let q = quiz[idx]; document.querySelectorAll('.opt').forEach((b, i) => { b.disabled = true; if (i === q.correct) b.classList.add('correct'); if (selected === i && i !== q.correct) b.classList.add('wrong') }) } function feedback(ok, timeout) { let q = quiz[idx], f = $('feedback'); f.style.display = 'block'; f.className = 'feedback ' + (ok ? 'ok' : 'no'); f.innerHTML = `<b>${ok ? '✅ صحيح!' : timeout ? '⏱️ انتهى الوقت' : '❌ غير صحيح'}</b><br>الإجابة الصحيحة: <b>${q.answer}</b><br><span>${q.explanation}</span>` } function restore() { let a = answers[idx]; selected = a.selected; paint(); feedback(a.state === 'correct', a.state === 'skip') } function nextQuestion() { if (busy) return; busy = true; setTimeout(() => busy = false, 100); if (idx < quiz.length - 1) { idx++; renderQuestion() } else finishGame() } function skipQuestion() { if (answered) { nextQuestion(); return } selected = null; checkAnswer(true) } function updateUI() { $('score').textContent = score; $('combo').textContent = combo; $('level').textContent = level; $('lives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - lives)); $('progressText').textContent = `التقدم: ${idx + 1} / ${quiz.length}`; $('progressBar').style.width = (idx / quiz.length * 100) + '%'; let total = correct + wrong; $('accuracyText').textContent = 'الدقة: ' + (total ? Math.round(correct / total * 100) : '--') + '%' } function finishGame() { clearInterval(timer); let total = quiz.length, un = answers.filter(x => !x).length; if (un) { wrong += un; answers = answers.map((a, i) => a || { state: 'skip', selected: null, correct: quiz[i].correct }) } let acc = Math.round(correct / total * 100), el = Math.floor((Date.now() - startAt) / 1000); $('rCorrect').textContent = correct; $('rWrong').textContent = wrong; $('rScore').textContent = score; $('rAcc').textContent = acc + '%'; $('rCombo').textContent = maxCombo; $('rTime').textContent = `${Math.floor(el / 60)}:${String(el % 60).padStart(2, '0')}`; $('finalMsg').innerHTML = `${acc >= 90 ? 'أداء أسطوري يا' : acc >= 75 ? 'ممتاز جدًا يا' : acc >= 55 ? 'كويس يا' : 'محتاج مراجعة يا'} <b style="color:#fde68a">${student}</b>… نقاطك ${score} ودقتك ${acc}%`; let badges = []; if (acc >= 90) badges.push('🏆 عبقري'); if (acc >= 75) badges.push('🌟 متقن'); if (maxCombo >= 5) badges.push('🔥 كومبو قوي'); if (el / total < 18) badges.push('⚡ سريع'); $('badges').innerHTML = badges.map(x => `<span class="chip">${x}</span>`).join('') || '<span class="chip">راجع وحاول تاني… البطل بيتحسن!</span>'; let best = JSON.parse(localStorage.getItem('psy_best') || 'null'); if (!best || score > best.score) localStorage.setItem('psy_best', JSON.stringify({ name: student, score, acc })); if (acc >= 70) confetti(); showScreen('result') } function showReview() { let bad = quiz.map((q, i) => ({ q, a: answers[i], i })).filter(x => x.a?.state !== 'correct'); $('reviewList').innerHTML = bad.length ? bad.map(x => `<div class="review-item"><b>سؤال ${x.i + 1}: ${x.q.question}</b><br>إجابتك: <span style="color:#fca5a5">${x.a.selected === null ? 'تم التخطي' : x.q.options[x.a.selected]}</span><br>الصحيح: <span style="color:#86efac">${x.q.answer}</span><br><small>${x.q.explanation}</small></div>`).join('') : '<div class="review-item">🎉 لا توجد أخطاء يا بطل!</div>'; showScreen('review') } function goHome() { showBest(); showScreen('home') } function keys(e) { if (!$('game').classList.contains('active')) return; if (['1', '2', '3', '4'].includes(e.key)) selectOption(+e.key - 1); if (e.key === 'Enter') { if (!answered && !$('checkBtn').disabled) checkAnswer(false); else if (answered) nextQuestion() } } function confetti() { let c = $('confetti'); c.textContent = ''; for (let i = 0; i < 30; i++) { let p = document.createElement('div'); p.className = 'piece'; p.style.left = Math.random() * 100 + '%'; p.style.background = ['#f43f5e', '#22c55e', '#3b82f6', '#f59e0b', '#a855f7'][i % 5]; p.style.animationDelay = Math.random() * 0.5 + 's'; c.appendChild(p) } setTimeout(() => c.textContent = '', 1800) } init();
+    </script>
+</body>
+
+</html>
